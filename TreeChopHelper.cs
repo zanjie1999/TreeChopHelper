@@ -122,7 +122,7 @@ internal sealed class MainForm : Form
 
     private void LoadDefaults()
     {
-        _txtClick.Text = "2000";
+        _txtClick.Text = "1000";
         _txtWalkW.Text = "600";
         _txtHoldF.Text = "2500";
         _txtMaxStamina.Text = "15";
