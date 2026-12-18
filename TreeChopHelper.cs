@@ -100,7 +100,7 @@ internal sealed class MainForm : Form
         Controls.Add(_btnToggle);
 
         _lblStatus = new Label();
-        _lblStatus.Text = "实时体力可以通过切换一次斧头看到";
+        _lblStatus.Text = "实时体力可以通过切换一次斧头看到。2格700，1格600";
         _lblStatus.SetBounds(24, 322, 354, 38);
         _lblStatus.ForeColor = Color.DimGray;
         Controls.Add(_lblStatus);
@@ -127,7 +127,7 @@ internal sealed class MainForm : Form
         _txtHoldF.Text = "2500";
         _txtMaxStamina.Text = "15";
         _txtStamina.Text = "15";
-        _txtStaminaWait.Text = "1000";
+        _txtStaminaWait.Text = "2000";
     }
 
     // ================= 参数 =================
