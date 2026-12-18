@@ -20,9 +20,15 @@ Set-Location -LiteralPath $root
 
 $src = Join-Path $root 'TreeChopHelper.cs'
 $out = Join-Path $root 'TreeChopHelper.exe'
+$manifest = Join-Path $root 'app.manifest'
 
 if (-not (Test-Path -LiteralPath $src)) {
     Write-Host "[错误] 找不到源文件: $src" -ForegroundColor Red
+    exit 1
+}
+
+if (-not (Test-Path -LiteralPath $manifest)) {
+    Write-Host "[错误] 找不到清单文件: $manifest" -ForegroundColor Red
     exit 1
 }
 
@@ -55,6 +61,7 @@ $compileArgs = @(
     '/r:System.dll'
     '/r:System.Drawing.dll'
     '/r:System.Windows.Forms.dll'
+    "/win32manifest:$manifest"
     "/out:$out"
     $src
 )

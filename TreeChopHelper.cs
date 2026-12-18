@@ -3,7 +3,7 @@
 //
 // 循环节拍： 左键 -> 点击间隔 -> 左键 -> 点击间隔 -> 左键 -> 点击间隔 -> W 按住 N 毫秒 -> 下一棵
 // 回体力：   剩余体力耗尽时，先等一个点击间隔，再按 Z，等待设定时长后回满
-// 体力：     从「初始体力」开始倒数，每点一次左键减 1，归零回体力后恢复为「体力上限」
+// 体力：     从界面上的「实时体力」开始倒数，每点一次左键减 1 并写回界面，归零回体力后恢复为「体力上限」
 // 鼠标：     只发点击事件，不移动光标
 //
 // 编译见 build.ps1
@@ -46,7 +46,7 @@ internal sealed class MainForm : Form
     private TextBox _txtWalkW;
     private TextBox _txtHoldF;
     private TextBox _txtMaxStamina;
-    private TextBox _txtInitStamina;
+    private TextBox _txtStamina;
     private TextBox _txtStaminaWait;
     private Button _btnToggle;
     private Label _lblStatus;
@@ -90,7 +90,7 @@ internal sealed class MainForm : Form
         _txtWalkW       = MakeRow("W 前进时长 (ms)", 86);
         _txtHoldF       = MakeRow("砍后长按 F (ms)", 122);
         _txtMaxStamina  = MakeRow("体力上限 (次)", 158);
-        _txtInitStamina = MakeRow("初始体力 (次)", 194);
+        _txtStamina     = MakeRow("实时体力 (次)", 194);
         _txtStaminaWait = MakeRow("按 Z 后等待 (ms)", 230);
 
         _btnToggle = new Button();
@@ -100,7 +100,7 @@ internal sealed class MainForm : Form
         Controls.Add(_btnToggle);
 
         _lblStatus = new Label();
-        _lblStatus.Text = "待机";
+        _lblStatus.Text = "实时体力可以通过切换一次斧头看到";
         _lblStatus.SetBounds(24, 322, 354, 38);
         _lblStatus.ForeColor = Color.DimGray;
         Controls.Add(_lblStatus);
@@ -126,8 +126,8 @@ internal sealed class MainForm : Form
         _txtWalkW.Text = "600";
         _txtHoldF.Text = "2500";
         _txtMaxStamina.Text = "15";
-        _txtInitStamina.Text = "15";
-        _txtStaminaWait.Text = "4000";
+        _txtStamina.Text = "15";
+        _txtStaminaWait.Text = "1000";
     }
 
     // ================= 参数 =================
@@ -149,7 +149,7 @@ internal sealed class MainForm : Form
         s.WalkW         = ParseBox(_txtWalkW, 0, 60000, "W 前进时长");
         s.HoldFMs       = ParseBox(_txtHoldF, 0, 60000, "砍后长按 F");
         s.MaxStamina    = ParseBox(_txtMaxStamina, 1, 999, "体力上限");
-        s.InitStamina   = ParseBox(_txtInitStamina, 1, 999, "初始体力");
+        s.InitStamina   = ParseBox(_txtStamina, 1, 999, "实时体力");
         s.StaminaWait   = ParseBox(_txtStaminaWait, 0, 60000, "按 Z 后等待");
 
         return s;
@@ -289,8 +289,21 @@ internal sealed class MainForm : Form
 
     private void ShowProgress(int trees, int clicks, int staminaLeft)
     {
+        SetStaminaBox(staminaLeft);
         SetStatus(string.Format("已砍 {0} 棵 | 点击 {1} 次 | 剩余体力 {2} 次",
             trees, clicks, staminaLeft));
+    }
+
+    // 把当前体力写回界面，停止后下次开始直接沿用
+    private void SetStaminaBox(int staminaLeft)
+    {
+        if (IsDisposed) return;
+        try
+        {
+            BeginInvoke((Action)delegate { _txtStamina.Text = staminaLeft.ToString(); });
+        }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
     }
 
     private void SetStatus(string text)
